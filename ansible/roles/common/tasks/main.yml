@@ -38,6 +38,7 @@
   when:
     - ansible_facts['os_family'] == "Debian"
     - (deployment_type | default('vm')) != 'container'
+  become: true
   tags:
     - common
     - apt_update
@@ -54,6 +55,7 @@
     path: "{{ data_dir }}"
     state: directory
   when: (deployment_type | default('vm')) != 'container'
+  become: true
   tags:
     - common
 
