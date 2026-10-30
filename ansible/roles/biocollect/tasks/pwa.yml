@@ -1,0 +1,95 @@
+- name: Install zip command
+  apt: pkg="zip" state=present
+  tags:
+    - pwa
+
+- name: Find the PWA artifact for the release tag or commit
+  import_tasks: pwa-artifact.yml
+  tags:
+    - pwa
+
+- name: Check if PWA artifact already exists
+  ansible.builtin.stat:
+    path: "/data/biocollect/{{ pwa_artifact.id }}.zip"
+  register: pwa_artifact_stat
+  tags:
+    - pwa
+
+# Keep curl because get_url does not work with this artifact download.
+- name: Download PWA artifact (if it doesn't exist)
+  ansible.builtin.command:
+    argv:
+      - curl
+      - --fail
+      - --silent
+      - --show-error
+      - --location
+      - "{{ pwa_artifact.archive_download_url }}"
+      - --header
+      - "Authorization: Bearer {{ pwa_gh_token }}"
+      - --output
+      - "/data/biocollect/{{ pwa_artifact.id }}.zip.part"
+  no_log: true
+  when: not pwa_artifact_stat.stat.exists
+  tags:
+   - pwa
+
+- name: Cache the completed PWA artifact download
+  ansible.builtin.command:
+    argv:
+      - mv
+      - "/data/biocollect/{{ pwa_artifact.id }}.zip.part"
+      - "/data/biocollect/{{ pwa_artifact.id }}.zip"
+  when: not pwa_artifact_stat.stat.exists
+  tags:
+    - pwa
+
+- name: Remove current PWA deployment
+  file:
+    path: /data/biocollect/mobile-app
+    state: absent
+  tags:
+    - pwa
+
+- name: Extract new PWA archives
+  ansible.builtin.command:
+    argv:
+      - sudo
+      - unzip
+      - -o
+      - "{{ pwa_artifact.id }}.zip"
+  args:
+    chdir: /data/biocollect
+  tags:
+    - pwa
+
+- name: Extract new PWA build
+  ansible.builtin.command:
+    argv:
+      - sudo
+      - unzip
+      - -o
+      - "{{ pwa_artifact_name }}.zip"
+      - -d
+      - /data/biocollect/mobile-app
+  args:
+    chdir: /data/biocollect
+  tags:
+    - pwa
+
+- name: Find all .zip files in the biocollect directory
+  ansible.builtin.find:
+    paths: "/data/biocollect"
+    patterns: "*.zip"
+  register: zip_files
+  tags:
+    - pwa
+
+- name: Remove all .zip files excluding the current PWA artifact
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: absent
+  loop: "{{ zip_files.files }}"
+  when: (item.path | basename) != (pwa_artifact.id ~ '.zip')
+  tags:
+    - pwa
