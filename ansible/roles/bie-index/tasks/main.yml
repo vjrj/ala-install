@@ -148,6 +148,7 @@
       - path: "{{bie_index_context_path}}/search"
         sort_label: "1_search"
         is_proxy: true
+        block_by_arguments: "{{ bie_index_argument_blocking | default([]) }}"
         use_cache: true
         force_cache: true
         proxy_pass: "http://{{ upstream_host }}:8080{{bie_index_proxy_target}}/search"
@@ -185,6 +186,7 @@
         sort_label: "8_ws"
         is_proxy: true
         proxy_pass: "http://{{ upstream_host }}:8080{{bie_index_proxy_target}}"
+        block_by_arguments: "{{ bie_index_argument_blocking | default([]) }}"
   tags:
     - bie-index
     - nginx_vhost
