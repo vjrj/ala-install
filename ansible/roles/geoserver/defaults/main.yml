@@ -1,7 +1,7 @@
-geoserver_version: "2.28.3"
+geoserver_version: "2.28.6"
 
 geoserver_war_url: "https://repo.osgeo.org/repository/release/org/geoserver/web/gs-web-app/{{ geoserver_version }}/gs-web-app-{{ geoserver_version }}.war"
-geoserver_war_sha1sum: "sha1:2da0b585e4b892107c9731bc4dcd60d46dc726ed"
+geoserver_war_sha1sum: "sha1:ac99fdcad327ee0f82f9076dfb0b3ea933ba3df8"
 
 # URLs to extensions as .zip
 # Must be compatible with the geoserver version
