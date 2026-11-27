@@ -52,6 +52,14 @@
         }
 {% endfor %}
 {% endif %}
+{% if item.block_if is defined and item.block_if|length > 0 %}
+        # Variables set by maps in the http context (conf.d): a value other than "" or "0" refuses the request
+{% for next_block_if in item.block_if %}
+        if ({{ next_block_if }}) {
+            return 403;
+        }
+{% endfor %}
+{% endif %}
 {% if nginx_auth_pam_shadow is defined and nginx_auth_pam_shadow | bool == True %}
   {% if item.no_auth_required is defined and item.no_auth_required | bool == True %}
         # No auth required for this path (see no_auth_required setting in nginx_paths)
