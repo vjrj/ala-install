@@ -1,2 +1,6 @@
 ---
 bie_index_docker_dir: "{{ data_dir }}/bie-index/docker"
+
+# Query arguments refused (403) by nginx on the /search and catch-all locations, same format as
+# biocache_service_online_download_argument_blocking. Empty by default. E.g.:
+# bie_index_argument_blocking=[{ "field": "rows", "comparison": "!~", "value": "^[0-9]{0,4}$" }]
