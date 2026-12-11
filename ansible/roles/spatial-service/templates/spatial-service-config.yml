@@ -59,7 +59,15 @@ auth.admin_role: {{ auth_admin_role | default('ROLE_ADMIN') }}
 app.http.header.userId: {{ app_http_header_userid | default('X-ALA-userId') }}
 
 headerAndFooter:
+{% if spatial_service_bootstrap5 | default(false) | bool %}
+  # spatial-service 3.2+ admin pages use ala-bootstrap5: it renders {assets,banner,footer}.mustache from this
+  # URL (the Bootstrap 5 branding build, <branding>/bs5, e.g. base-branding `npm run build:bs5`). The hub and
+  # the other modules keep using header_and_footer_baseurl (Bootstrap 3). Set
+  # spatial_service_header_and_footer_baseurl to override, e.g. https://branding.example.org/bs5
+  baseURL: {{ spatial_service_header_and_footer_baseurl | default(((header_and_footer_baseurl | regex_replace('/+$', '')) ~ '/bs5') if (header_and_footer_baseurl is defined and 'commonui-bs3' not in header_and_footer_baseurl) else 'https://www.ala.org.au/commonui-bs5-2019', true) }}
+{% else %}
   baseURL: {{ header_and_footer_baseurl | default('https://www.ala.org.au/commonui-bs3-2019') }}
+{% endif %}
   version: "{{ header_and_footer_version | default('2') }}"
 
 ala.baseURL: {{ ala_base_url | default('https://www.ala.org.au') }}
@@ -180,10 +188,20 @@ logging:
 #    url: {{ auth_base_url }}/userdetails/
 
 userdetails:
+{% if spatial_userdetails_url is defined %}
+  baseUrl: {{ spatial_userdetails_url }}
+  url: {{ spatial_userdetails_url }}
+{% endif %}
   web:
     url:{{ userdetails_web_url | default('https://auth.ala.org.au/userdetails/') }}
   api:
     url:{{ userdetails_api_url | default('https://api.ala.org.au/userdetails/') }}
+{% if spatial_userdetails_url is defined %}
+
+# ala-auth-plugin conf
+userDetails:
+  url: {{ spatial_userdetails_url }}
+{% endif %}
 
 #
 #  CAS SETTINGS
@@ -199,9 +217,20 @@ security:
     disableCAS: {{ bypass_cas | default(true) }}
     gateway: {{ gateway_cas | default(false) }}
     enabled: {{ cas_enabled | default(false) }}
+{% if spatial_service_cas_uri_filter_pattern is defined %}
+    uriFilterPattern: {{ spatial_service_cas_uri_filter_pattern | to_json }}
+{% endif %}
   apikey:
     check:
       serviceUrl:  {{api_key_service_url | default('https://auth.ala.org.au/apikey/ws/check?apikey=') }}
+{% if spatial_service_apikey_userdetails_url is defined %}
+    userdetails:
+      serviceUrl: {{ spatial_service_apikey_userdetails_url }}
+{% endif %}
+{% if spatial_service_apikey_auth_url is defined %}
+    auth:
+      serviceUrl: {{ spatial_service_apikey_auth_url }}
+{% endif %}
 
 # oidc related
   oidc:
@@ -264,6 +293,12 @@ openapi:
 
 namematching.url: {{ namematching_url | default('https://namematching-ws.ala.org.au') }}
 
+{% if spatial_service_apikey_check_enabled is defined %}
+# ala-auth-plugin conf
+apikey.check.enabled: {{ spatial_service_apikey_check_enabled }}
+apikey.check.url: {{ api_key_service_url | default('https://auth.ala.org.au/apikey/ws/check?apikey=') }}
+
+{% endif %}
 # Internal sandbox service for processing uploaded CSV files
 sandboxEnabled: {{ spatial_sandbox_enable | default('false') }}
 sandboxSolrUrl: {{ spatial_sandbox_solr_url | default('') }}
