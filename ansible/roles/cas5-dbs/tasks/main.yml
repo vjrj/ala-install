@@ -302,7 +302,7 @@
   run_once: true
   when:
     - cas_audit_indexes | default(false) | bool
-    - ansible_distribution_version is version('22.04', '<')
+    - ansible_facts['distribution_version'] is version('22.04', '<')
   tags:
     - cas-dbs
     - cas-audit-indexes
@@ -323,7 +323,7 @@
   run_once: true
   when:
     - cas_audit_indexes | default(false) | bool
-    - ansible_distribution_version is version('22.04', '>=')
+    - ansible_facts['distribution_version'] is version('22.04', '>=')
   tags:
     - cas-dbs
     - cas-audit-indexes
