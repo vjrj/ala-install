@@ -73,6 +73,11 @@ webservice:
   jwt-scopes: {{ ala_bie_webservice_jwt_scopes | default(webservice_jwt_scopes) | default('') }}
   client-id: {{ ala_bie_client_id | default(webservice_clientId) | default('') }}
   client-secret: {{ ala_bie_client_secret | default(webservice_secert) | default('') }}
+{% if bie_hub_webservice_api_key | default('') | length > 0 %}
+  # Legacy apiKey header, sent by ala-ws-plugin's webService.get when jwt is false. bie-index
+  # answers 401 to the species page admin edits (/api/setUrl, /api/setImages) without it.
+  apiKey: {{ bie_hub_webservice_api_key }}
+{% endif %}
 disableCAS: {{ bypass_cas }}
 userDetails:
   url: {{ bie_userdetails_url | default(userdetails_url) | default('https://auth.ala.org.au/userdetails/') }}
